@@ -1,6 +1,18 @@
 #pragma once
 
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 #include <cstdint>
+
+inline SDL_Renderer* renderer;
+inline SDL_Window* window;
+
+
+constexpr int MIN_HEALTH = 0;
+constexpr int MAX_HEALTH = 3;
+constexpr int MIN_CARTRIDGES = 0;
+constexpr int MAX_CARTRIDGES = 10;
 
 
 enum class CreatureType {
@@ -15,18 +27,18 @@ class Hunter;
 
 class Creature {
 public:
-    Creature() = default;
     virtual ~Creature() = default;
 
     virtual CreatureType type() const = 0 ;
-    virtual bool attack(Creature creature) = 0;
-    virtual int8_t getHealth() const = 0 ;
-    virtual bool dicreaseHealth() = 0;
+    int8_t getHealth() const;
+    bool decreaseHealth();
+protected:
+    Creature() = default;
+    Creature(const Creature& creature) = default;
+    int8_t health;
 private:
     virtual void die() = 0;
-    int8_t health;
 };
-
 
 class Vampire : public Creature {
 public:
@@ -35,15 +47,11 @@ public:
     Vampire(int8_t health);
     ~Vampire() override = default;
 
-    CreatureType type() const;
+    CreatureType type() const override;
     bool attack(Hunter& hunter);
-    int8_t getHealth() const;
-    bool dicreaseHealth();
 private:
-    void die();
-    int8_t health;
+    void die() override;
 };
-
 
 class Hunter : public Creature {
 public:
@@ -52,18 +60,24 @@ public:
     Hunter(int8_t health, int16_t cartridges);
     ~Hunter() override = default;
 
-    CreatureType type() const;
+    CreatureType type() const override;
     bool attack(Vampire& vampire);
-    int8_t getHealth() const;
-    bool dicreaseHealth();
+    bool increaseHealth(int8_t health);
+    int16_t getCartridges() const;
+    bool increaseCartridges(int16_t cartridges);
+
     // bool directly(); // room
     // bool left(); // room
     // bool right(); // room
-    bool increaseHealth(int8_t health);
-    bool getCartridges();
-    bool increaseCartridges(int16_t cartridges);
+    // void handleEvents();
+    // void update();
+    // void draw();
 private:
     void die();
-    int8_t health;
     int16_t cartridges;
+
+    // SDL_Texture* texture;
+    // SDL_FRect source;
+    // SDL_FRect destination;
+    // int speed;
 };
