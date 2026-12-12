@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.14)
+
+project(
+    SDL3_Game_Project
+    DESCRIPTION "My OOP uni course project"
+    LANGUAGES CXX
+)
+
+add_executable(main main.cpp Creatures.cpp)
+
+set_target_properties(
+    main PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+)
+
+find_package(SDL3 REQUIRED CONFIG)
+find_package(SDL3_image REQUIRED CONFIG)
+
+target_link_libraries(main PRIVATE
+    SDL3::SDL3
+    SDL3_image::SDL3_image
+)
