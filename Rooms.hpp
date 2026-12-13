@@ -5,6 +5,7 @@
 #include <string>
 #include <optional>
 #include <memory>
+#include <iostream>
 
 #include "Creatures.hpp"
 #include "utils.hpp"
@@ -13,7 +14,8 @@ enum class RoomType {
     OrdinaryRoom,
     MyscticalRoom,
     SafeRoom,
-    PitRoom
+    PitRoom,
+    WinRoom
 };
 
 struct Compound {
@@ -47,6 +49,8 @@ public:
     std::unordered_set<std::string> getActions() const;
     CopyCompound getCompound() const;
     virtual RoomType type() const;
+
+    friend std::ostream& operator<<(std::ostream& out, const OrdinaryRoom& room);
 protected:
     int8_t numberOfDoors;
     std::unordered_set<std::string> actions;
@@ -55,9 +59,8 @@ protected:
 
 
 class MyscticalRoom : public OrdinaryRoom {
-protected:
 public:
-    MyscticalRoom(std::shared_ptr<Hunter> hunter, Vampire vampire, int8_t numberOfDoors);
+    MyscticalRoom(std::shared_ptr<Hunter> hunter, Vampire vampire, int8_t numberOfDoors=-1);
     MyscticalRoom(const MyscticalRoom& myscticalRoom);
     ~MyscticalRoom() override = default;
 
@@ -66,9 +69,8 @@ public:
 
 
 class SafeRoom : public OrdinaryRoom {
-protected:
 public:
-    SafeRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors, int8_t heals, int16_t cartridges);
+    SafeRoom(std::shared_ptr<Hunter> hunter, int8_t heals, int16_t cartridges, int8_t numberOfDoors=-1);
     SafeRoom(const SafeRoom& safeRoom);
     ~SafeRoom() override = default;
 
@@ -77,12 +79,19 @@ public:
 
 
 class PitRoom : public OrdinaryRoom {
-protected:
 public:
-    PitRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors);
+    PitRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors=-1);
     PitRoom(const PitRoom& pitRoom);
     ~PitRoom() override = default;
 
     RoomType type() const override;
 };
 
+class WinRoom : public OrdinaryRoom {
+public:
+    WinRoom(std::shared_ptr<Hunter> hunter);
+    WinRoom(const WinRoom& winRoom);
+    ~WinRoom() override = default;
+
+    RoomType type() const override;
+};

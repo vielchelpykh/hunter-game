@@ -1,13 +1,18 @@
-#include <Rooms.hpp>
+#include "Rooms.hpp"
 #include <string>
 #include <vector>
+#include <stdexcept>
 
 // *****************OrdinaryRoom*****************
 // *****************OrdinaryRoom*****************
 
 OrdinaryRoom::OrdinaryRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors) {
+    if (!hunter) {
+        throw std::invalid_argument("Hunter cannot be nullptr");
+    }
+
     if (numberOfDoors != 1 && numberOfDoors != 2 && numberOfDoors != 3) {
-        this->numberOfDoors = generateRandomIntFromOneToThree();
+        this->numberOfDoors = generateRandomIntFromInterval(1, 3);
     } else {
         this->numberOfDoors = numberOfDoors;
     }
@@ -17,7 +22,7 @@ OrdinaryRoom::OrdinaryRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors)
     size_t index = 0;
 
     while(index < this->numberOfDoors) {
-        int8_t randomIndex = generateRandomIntFromOneToThree() - 1;
+        int8_t randomIndex = generateRandomIntFromInterval(0, 2);
         if (actions.count(direction[randomIndex]) == 0) {
             actions.insert(direction[randomIndex]);
             index++;
@@ -50,6 +55,32 @@ RoomType OrdinaryRoom::type() const {
     return RoomType::OrdinaryRoom;
 }
 
+std::ostream& operator<<(std::ostream& out, const OrdinaryRoom& room) {
+    out << "Number of doors: " << room.numberOfDoors << std::endl;
+    switch(room.type()) {
+        case RoomType::OrdinaryRoom: 
+            out << "Type: OrdinaryRoom" << std::endl;
+            break;
+        case RoomType::MyscticalRoom: 
+            out << "Type: MyscticalRoom" << std::endl;
+            break;
+        case RoomType::PitRoom: 
+            out << "Type: PitRoom" << std::endl;
+            break;
+        case RoomType::SafeRoom: 
+            out << "Type: SafeRoom" << std::endl;
+            break;
+        case RoomType::WinRoom: 
+            out << "Type: WinRoom" << std::endl;
+            break;
+        default:
+            out << "Type: Unknown" << std::endl;
+            break;
+    }
+
+    return out;
+}
+
 // *****************MyscticalRoom*****************
 // *****************MyscticalRoom*****************
 
@@ -68,7 +99,7 @@ RoomType MyscticalRoom::type() const {
 // *****************SafeRoom*****************
 // *****************SafeRoom*****************
 
-SafeRoom::SafeRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors, int8_t heals, int16_t cartridges) : OrdinaryRoom(hunter, numberOfDoors) {
+SafeRoom::SafeRoom(std::shared_ptr<Hunter> hunter, int8_t heals, int16_t cartridges, int8_t numberOfDoors) : OrdinaryRoom(hunter, numberOfDoors) {
     if (heals <= MIN_HEALTH || heals > MAX_HEALTH) {
         heals = MAX_HEALTH;
     }
@@ -96,4 +127,18 @@ PitRoom::PitRoom(const PitRoom& pitRoom) : OrdinaryRoom(pitRoom) {}
 
 RoomType PitRoom::type() const {
     return RoomType::PitRoom;
+}
+
+// *****************WinRoom*****************
+// *****************WinRoom*****************
+
+WinRoom::WinRoom(std::shared_ptr<Hunter> hunter) : OrdinaryRoom(hunter, 1) {
+    actions.clear();
+    actions.insert("directly");
+}
+
+WinRoom::WinRoom(const WinRoom& winRoom) : OrdinaryRoom(winRoom) {}
+
+RoomType WinRoom::type() const {
+    return RoomType::WinRoom;
 }
