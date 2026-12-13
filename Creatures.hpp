@@ -3,7 +3,9 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
+
 #include <cstdint>
+#include <memory>
 
 
 constexpr int MIN_HEALTH = 0;
@@ -14,9 +16,9 @@ constexpr int MAX_CARTRIDGES = 10;
 
 struct Animation
 {
-    int frames;
-    int animationDelay;
-    int y;
+    int frames = 0;
+    int animationDelay = 0;
+    int y = 0;
 };
 
 
@@ -32,6 +34,7 @@ class Hunter;
 
 class Creature {
 public:
+Creature(const Creature& creature);
     virtual ~Creature() = default;
 
     virtual CreatureType type() const = 0 ;
@@ -39,25 +42,25 @@ public:
     bool decreaseHealth();
 protected:
     Creature() = default;
-    Creature(const Creature& creature) = default;
-    int8_t health;
-    SDL_Renderer* renderer;
-    Animation idle;
-    int currentIndexOfSprite;
-    int lastUpdate;
-    SDL_Texture* texture;
-    SDL_FRect src;
-    int speed;
-    SDL_FRect dest;
+    int8_t health = 0;
+    SDL_Renderer* renderer = nullptr;
+    Animation idle{};
+    int currentIndexOfSprite = 0;
+    Uint64 lastUpdate = 0;
+    std::shared_ptr<SDL_Texture> texture = nullptr;
+    SDL_FRect src{};
+    int speed = 0;
+    SDL_FRect dest{};
 private:
     virtual void die() = 0;
 };
+
 
 class Vampire : public Creature {
 public:
     Vampire(SDL_Renderer* renderer);
     Vampire(const Vampire& vampire);
-    Vampire(int8_t health);
+    Vampire(SDL_Renderer* renderer, int8_t health);
     ~Vampire() override = default;
 
     CreatureType type() const override;
@@ -70,12 +73,13 @@ private:
     void die() override;
 };
 
+
 class Hunter : public Creature {
 public:
     Hunter(SDL_Renderer* renderer);
     Hunter(const Hunter& hunter);
-    Hunter(int8_t health, int16_t cartridges);
-    ~Hunter() override;
+    Hunter(SDL_Renderer* renderer, int8_t health, int16_t cartridges);
+    ~Hunter() override = default;
 
     CreatureType type() const override;
     bool attack(Vampire& vampire);
@@ -91,7 +95,5 @@ public:
     void draw();
 private:
     void die() override;
-    int16_t cartridges;
-
-    
+    int16_t cartridges;  
 };

@@ -3,9 +3,21 @@
 #include <algorithm>
 #include <stdexcept>
 
+
 // *****************CREATURE*****************
 // *****************CREATURE*****************
 
+Creature::Creature(const Creature& creature) {
+    health = creature.health;
+    renderer = creature.renderer;
+    idle = creature.idle;
+    currentIndexOfSprite = creature.currentIndexOfSprite;
+    lastUpdate = creature.lastUpdate;
+    texture = creature.texture;
+    src = creature.src;
+    speed = creature.speed;
+    dest = creature.dest;
+}
 
 int8_t Creature::getHealth() const {
     return health;
@@ -27,10 +39,17 @@ Vampire::Vampire(SDL_Renderer* renderer) {
     health = 1;
     this->renderer = renderer;
 
-    texture = IMG_LoadTexture(renderer, "../img/vampire.png");
+    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/vampire.png");
+    if (!loadedTexture) {
+        SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        texture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
+    }
+
     src = {0, 0, 156, 270};
     dest = {0, 0, 156, 270};
     speed = 5;
+    
     idle.animationDelay = 150;
     idle.frames = 8;
     idle.y = 0;
@@ -39,6 +58,8 @@ Vampire::Vampire(SDL_Renderer* renderer) {
 void Vampire::handleEvent() {}
 
 void Vampire::update() {
+    if (idle.frames <= 0) return;
+    
     Uint64 now = SDL_GetTicks();
     int delay = now - lastUpdate;
     if (delay > idle.animationDelay) {
@@ -48,17 +69,24 @@ void Vampire::update() {
     }
 }
 void Vampire::draw() {
-    SDL_RenderTexture(renderer, texture, &src, &dest);
+    SDL_RenderTexture(renderer, texture.get(), &src, &dest);
 }
 
-Vampire::Vampire(const Vampire& vampire) {
-    health = vampire.health;
-}
+Vampire::Vampire(const Vampire& vampire) : Creature(vampire) {}
 
-Vampire::Vampire(int8_t health) {
+Vampire::Vampire(SDL_Renderer* renderer, int8_t health) {
     if (health <= MIN_HEALTH) throw std::invalid_argument("health must be positive");
 
     this->health = health > MAX_HEALTH ? MAX_HEALTH : health;
+    this->renderer = renderer;
+
+    src = {0, 0, 156, 270};
+    dest = {0, 0, 156, 270};
+    speed = 5;
+
+    idle.animationDelay = 150;
+    idle.frames = 8;
+    idle.y = 0;
 }
 
 CreatureType Vampire::type() const {
@@ -69,7 +97,6 @@ bool Vampire::attack(Hunter& hunter) {
     if (this->health == MIN_HEALTH || hunter.getHealth() == MIN_HEALTH) return false;
     return hunter.decreaseHealth();
 }
-
 
 void Vampire::die() {
     std::cout << "The vampire died!\n";
@@ -82,12 +109,13 @@ Hunter::Hunter(SDL_Renderer* renderer) : cartridges(MAX_CARTRIDGES) {
     health = MAX_HEALTH;
     this->renderer = renderer;
 
-    texture = IMG_LoadTexture(this->renderer, "../img/hunter.png");
-    
-    if (!texture) {
+    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/hunter.png");
+    if (!loadedTexture) {
         SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        texture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
     }
-
+    
     src = {0, 0, 208, 300};
     speed = 5;
     dest = {408, 377, 208, 300};
@@ -97,23 +125,23 @@ Hunter::Hunter(SDL_Renderer* renderer) : cartridges(MAX_CARTRIDGES) {
     idle.y = 0;
 }
 
-Hunter::~Hunter() {
-    SDL_DestroyTexture(texture);
-}
-
-
 void Hunter::handleEvents() {}
 
 void Hunter::update() {
+    if (idle.frames <= 0) return;
+
     const bool* keys = SDL_GetKeyboardState(NULL);
 
     if (keys[SDL_SCANCODE_W] && dest.y > 4) {
         dest.y -= speed;
-    } else if (keys[SDL_SCANCODE_S] && dest.y < 629) {
+    }
+    if (keys[SDL_SCANCODE_S] && dest.y < 629) {
         dest.y += speed;
-    } else if (keys[SDL_SCANCODE_A] && dest.x > 4) {
+    }
+    if (keys[SDL_SCANCODE_A] && dest.x > 4) {
         dest.x -= speed;
-    } else if (keys[SDL_SCANCODE_D] && dest.x < 749) {
+    }
+    if (keys[SDL_SCANCODE_D] && dest.x < 749) {
         dest.x += speed;
     }
 
@@ -127,20 +155,28 @@ void Hunter::update() {
 }
 
 void Hunter::draw() {
-    SDL_RenderTexture(renderer, texture, &src, &dest);
+    SDL_RenderTexture(renderer, texture.get(), &src, &dest);
 }
 
-
-Hunter::Hunter(const Hunter& hunter) {
-    health = hunter.health;
+Hunter::Hunter(const Hunter& hunter) : Creature(hunter) {
     cartridges = hunter.cartridges;
 }
 
-Hunter::Hunter(int8_t health, int16_t cartridges) {
+Hunter::Hunter(SDL_Renderer* renderer, int8_t health, int16_t cartridges) {
     if (health <= MIN_HEALTH || cartridges < MIN_CARTRIDGES) throw std::invalid_argument("health must be positive and cartridges must be non-negative");
     
     this->health = health >= MAX_HEALTH ? MAX_HEALTH : health;
     this->cartridges = cartridges >= MAX_CARTRIDGES ? MAX_CARTRIDGES : cartridges;
+
+    this->renderer = renderer;
+
+    src = {0, 0, 208, 300};
+    speed = 5;
+    dest = {408, 377, 208, 300};
+
+    idle.animationDelay = 150;
+    idle.frames = 6;
+    idle.y = 0;
 }
 
 CreatureType Hunter::type() const {
