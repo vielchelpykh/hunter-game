@@ -1,9 +1,12 @@
 #pragma once
 
+
 #include <vector>
 #include <memory>
 #include <cstdint>
 #include <iostream>
+#include <queue>
+
 
 #include "Rooms.hpp"
 
@@ -17,10 +20,10 @@ struct Node {
 class Tree {
 private:
     std::unique_ptr<Node> root;
-    static std::unique_ptr<Node> createNewNode(OrdinaryRoom& room);
+    static std::unique_ptr<Node> createNewNode(std::unique_ptr<OrdinaryRoom>&& room);
 public:
     Tree();
-    Tree(std::queue<OrdinaryRoom>  rooms);
+    Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&&  rooms);
     void print(std::ostream& out) const;
     friend std::ostream& operator<<(std::ostream& out, const Tree& tree);
 };

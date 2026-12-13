@@ -1,5 +1,6 @@
 #include "Tree.hpp"
-#include <queue>
+
+
 #include <memory>
 
 
@@ -7,13 +8,13 @@ Tree::Tree() {
     root = nullptr;
 }
 
-Tree::Tree(std::queue<OrdinaryRoom> rooms) {
+Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms) {
     if (rooms.empty()) {
         root = nullptr;
         return;
     }
 
-    root = createNewNode(rooms.front());
+    root = createNewNode(std::move(rooms.front()));
     rooms.pop();
 
     std::queue<Node*> roomsQueue;
@@ -24,7 +25,7 @@ Tree::Tree(std::queue<OrdinaryRoom> rooms) {
         roomsQueue.pop();
 
         for (size_t i = 0; i < room->numberOfDoors && !rooms.empty(); ++i) {
-            std::unique_ptr<Node> newNode = createNewNode(rooms.front());
+            std::unique_ptr<Node> newNode = createNewNode(std::move(rooms.front()));
             newNode->parent = room;
             room->children[i] = std::move(newNode);
             rooms.pop();
@@ -33,11 +34,11 @@ Tree::Tree(std::queue<OrdinaryRoom> rooms) {
     }
 }
 
-std::unique_ptr<Node> Tree::createNewNode(OrdinaryRoom& room) {
+std::unique_ptr<Node> Tree::createNewNode(std::unique_ptr<OrdinaryRoom>&& room) {
     std::unique_ptr<Node> newNode = std::make_unique<Node>();
 
-    newNode->currentRoom = std::make_unique<OrdinaryRoom>(room);
-    newNode->numberOfDoors = room.getNumberOfDoors();
+    newNode->currentRoom = std::move(room);
+    newNode->numberOfDoors = newNode->currentRoom->getNumberOfDoors();
     newNode->children.resize(newNode->numberOfDoors);
 
     return newNode;
@@ -54,7 +55,9 @@ void Tree::print(std::ostream& out) const {
         if (currentRoom != nullptr) {
             out << *(currentRoom->currentRoom.get());
             for (size_t i = 0; i < currentRoom->numberOfDoors; ++i) {
-                roomsQueue.push(currentRoom->children[i].get());
+                if (currentRoom->children[i]) {
+                    roomsQueue.push(currentRoom->children[i].get());
+                }
             }
         }
     }
