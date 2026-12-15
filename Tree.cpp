@@ -1,6 +1,5 @@
 #include "Tree.hpp"
 
-
 #include <memory>
 
 
@@ -14,6 +13,8 @@ Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms) {
         return;
     }
 
+    numberOfRooms = rooms.size();
+
     root = createNewNode(std::move(rooms.front()));
     rooms.pop();
 
@@ -24,14 +25,26 @@ Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms) {
         Node* room = roomsQueue.front();
         roomsQueue.pop();
 
+        auto actions = room->currentRoom->getActions();
         for (size_t i = 0; i < room->numberOfDoors && !rooms.empty(); ++i) {
             std::unique_ptr<Node> newNode = createNewNode(std::move(rooms.front()));
             newNode->parent = room;
-            room->children[i] = std::move(newNode);
-            rooms.pop();
-            roomsQueue.push(room->children[i].get());
+            for (auto const &action : actions) {
+                if (!(room->children.find(action) != room->children.end())) {
+                    room->children[action] = std::move(newNode);
+                    rooms.pop();
+                    roomsQueue.push(room->children[action].get());
+                    break;
+                }
+            }
         }
     }
+
+    currentNode = root.get();
+}
+
+int Tree::getNumberOfRooms() const {
+    return numberOfRooms;
 }
 
 std::unique_ptr<Node> Tree::createNewNode(std::unique_ptr<OrdinaryRoom>&& room) {
@@ -39,7 +52,6 @@ std::unique_ptr<Node> Tree::createNewNode(std::unique_ptr<OrdinaryRoom>&& room) 
 
     newNode->currentRoom = std::move(room);
     newNode->numberOfDoors = newNode->currentRoom->getNumberOfDoors();
-    newNode->children.resize(newNode->numberOfDoors);
 
     return newNode;
 }
@@ -54,10 +66,8 @@ void Tree::print(std::ostream& out) const {
         roomsQueue.pop();
         if (currentRoom != nullptr) {
             out << *(currentRoom->currentRoom.get());
-            for (size_t i = 0; i < currentRoom->numberOfDoors; ++i) {
-                if (currentRoom->children[i]) {
-                    roomsQueue.push(currentRoom->children[i].get());
-                }
+            for (auto const& [key, value] : currentRoom->children) {
+                roomsQueue.push(currentRoom->children[key].get());
             }
         }
     }
@@ -67,3 +77,46 @@ std::ostream& operator<<(std::ostream& out, const Tree& tree) {
     tree.print(out);
     return out;
 }
+
+void Tree::update() {
+    auto hunter = (currentNode->currentRoom)->getCompound().hunter;
+    SDL_FRect dest = hunter->getDest();
+
+    if (dest.y >= 370 && dest.y <= 654) {
+        if (dest.x <= 150) {
+            // left door
+            std::cout << "LEFT TRANSITION\n";
+            if (currentNode->children.find("left") != currentNode->children.end()) {
+                currentNode = currentNode->children["left"].get();
+            }
+        } else if (dest.x >= 745) {
+            // right door
+            std::cout << "RIGHT TRANSITION\n";
+            if (currentNode->children.find("right") != currentNode->children.end()) {
+                currentNode = currentNode->children["right"].get();
+            }
+        }
+    }
+    
+    if (dest.x >= 370 && dest.x <= 654) {
+        if (dest.y <= 5) {
+            // top door
+            std::cout << "DIRECTLY TRANSITION\n";
+            if (currentNode->children.find("directly") != currentNode->children.end()) {
+                currentNode = currentNode->children["directly"].get();
+            }
+        } else if (dest.y >= 525) {
+            // bottom door
+            std::cout << "PARENT TRANSITION\n";
+            if (currentNode->parent) {
+                currentNode = currentNode->parent;
+            }
+        }
+    }
+}
+
+void Tree::draw() const {
+    currentNode->currentRoom->draw();
+}
+
+void Tree::handleEvents() const {}
