@@ -40,6 +40,7 @@ Creature(const Creature& creature);
     virtual CreatureType type() const = 0 ;
     int8_t getHealth() const;
     bool decreaseHealth();
+    SDL_FRect getDest() const;
 protected:
     Creature() = default;
     int8_t health = 0;
@@ -66,9 +67,9 @@ public:
     CreatureType type() const override;
     bool attack(Hunter& hunter);
 
-    void handleEvent();
+    void handleEvents() const;
     void update();
-    void draw();
+    void draw() const;
 private:
     void die() override;
 };
@@ -90,9 +91,9 @@ public:
     // bool directly(); // room
     // bool left(); // room
     // bool right(); // room
-    void handleEvents();
+    void handleEvents() const;
     void update();
-    void draw();
+    void draw() const;
 private:
     void die() override;
     int16_t cartridges;  

@@ -32,6 +32,10 @@ bool Creature::decreaseHealth() {
     return true;
 }
 
+SDL_FRect Creature::getDest() const {
+    return dest;
+}
+
 // *****************VAMPIRE*****************
 // *****************VAMPIRE*****************
 
@@ -39,7 +43,7 @@ Vampire::Vampire(SDL_Renderer* renderer) {
     health = 1;
     this->renderer = renderer;
 
-    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/vampire.png");
+    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/vampire.png");
     if (!loadedTexture) {
         SDL_Log("Texture loading error: %s", SDL_GetError());
     } else {
@@ -55,7 +59,7 @@ Vampire::Vampire(SDL_Renderer* renderer) {
     idle.y = 0;
 }
 
-void Vampire::handleEvent() {}
+void Vampire::handleEvents() const{}
 
 void Vampire::update() {
     if (idle.frames <= 0) return;
@@ -68,7 +72,7 @@ void Vampire::update() {
         src.x = currentIndexOfSprite * 156;
     }
 }
-void Vampire::draw() {
+void Vampire::draw() const{
     SDL_RenderTexture(renderer, texture.get(), &src, &dest);
 }
 
@@ -109,7 +113,7 @@ Hunter::Hunter(SDL_Renderer* renderer) : cartridges(MAX_CARTRIDGES) {
     health = MAX_HEALTH;
     this->renderer = renderer;
 
-    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/hunter.png");
+    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/hunter.png");
     if (!loadedTexture) {
         SDL_Log("Texture loading error: %s", SDL_GetError());
     } else {
@@ -125,7 +129,7 @@ Hunter::Hunter(SDL_Renderer* renderer) : cartridges(MAX_CARTRIDGES) {
     idle.y = 0;
 }
 
-void Hunter::handleEvents() {}
+void Hunter::handleEvents() const {}
 
 void Hunter::update() {
     if (idle.frames <= 0) return;
@@ -135,10 +139,10 @@ void Hunter::update() {
     if (keys[SDL_SCANCODE_W] && dest.y > 4) {
         dest.y -= speed;
     }
-    if (keys[SDL_SCANCODE_S] && dest.y < 629) {
+    if (keys[SDL_SCANCODE_S] && dest.y < 550) {
         dest.y += speed;
     }
-    if (keys[SDL_SCANCODE_A] && dest.x > 4) {
+    if (keys[SDL_SCANCODE_A] && dest.x > 100) {
         dest.x -= speed;
     }
     if (keys[SDL_SCANCODE_D] && dest.x < 749) {
@@ -154,7 +158,7 @@ void Hunter::update() {
     }
 }
 
-void Hunter::draw() {
+void Hunter::draw() const {
     SDL_RenderTexture(renderer, texture.get(), &src, &dest);
 }
 
