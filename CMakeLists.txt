@@ -6,11 +6,11 @@ project(
     LANGUAGES CXX
 )
 
-add_executable(main main.cpp Creatures.cpp Rooms.cpp Tree.cpp)
+add_executable(main main.cpp Creatures.cpp Rooms.cpp Tree.cpp RoomsGenerator.cpp)
 
 set_target_properties(
     main PROPERTIES
-    CXX_STANDARD 17
+    CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
 )
 
