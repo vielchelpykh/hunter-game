@@ -34,10 +34,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event* event) {
     if (event->type == SDL_EVENT_QUIT) {
         return SDL_APP_SUCCESS;
     }
-
-    // hunter->handleEvents(); - должен стрелять при нажатии на пробле PS добавить визуализацию здоровья и патроново в првом верхем углу
-    // tree->handleEvents();
-
+    
     return SDL_APP_CONTINUE;
 }
 
@@ -45,18 +42,11 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
-    // SDL_FRect src = {0, 0, 1024, 1024};
-    // SDL_FRect dest = {0, 0, 1024, 1024};
-    // SDL_RenderTexture(renderer, roomTexture, &src, &dest);
-
-
     tree->update();
     tree->draw();
 
     hunter->update();
     hunter->draw();
-
-    
 
     SDL_RenderPresent(renderer);
     SDL_Delay(16);
@@ -66,7 +56,6 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 
 void SDL_AppQuit(void* appstate, SDL_AppResult result) {
     hunter.reset();
-    // SDL_DestroyTexture(roomTexture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
 }
