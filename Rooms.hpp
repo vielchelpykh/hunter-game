@@ -41,26 +41,33 @@ struct CopyCompound {
 
 class OrdinaryRoom {
 public:
-    OrdinaryRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors=-1);
+    OrdinaryRoom(std::shared_ptr<Hunter> hunter, SDL_Renderer* renderer, int8_t numberOfDoors=-1, RoomType type=RoomType::OrdinaryRoom);
     OrdinaryRoom(const OrdinaryRoom& ordinaryRoom);
     virtual ~OrdinaryRoom() = default;
 
     int8_t getNumberOfDoors() const;
     std::unordered_set<std::string> getActions() const;
-    CopyCompound getCompound() const;
+    // CopyCompound getCompound() const;
+    Compound getCompound() const;
     virtual RoomType type() const;
+
+    void draw() const;
 
     friend std::ostream& operator<<(std::ostream& out, const OrdinaryRoom& room);
 protected:
     int8_t numberOfDoors;
     std::unordered_set<std::string> actions;
     Compound compound;
+
+    SDL_Renderer* renderer;
+    std::shared_ptr<SDL_Texture> texture;
+    SDL_FRect srcAndDest{};
 };
 
 
 class MyscticalRoom : public OrdinaryRoom {
 public:
-    MyscticalRoom(std::shared_ptr<Hunter> hunter, Vampire vampire, int8_t numberOfDoors=-1);
+    MyscticalRoom(std::shared_ptr<Hunter> hunter, Vampire vampire, SDL_Renderer* renderer, int8_t numberOfDoors=-1);
     MyscticalRoom(const MyscticalRoom& myscticalRoom);
     ~MyscticalRoom() override = default;
 
@@ -70,7 +77,7 @@ public:
 
 class SafeRoom : public OrdinaryRoom {
 public:
-    SafeRoom(std::shared_ptr<Hunter> hunter, int8_t heals, int16_t cartridges, int8_t numberOfDoors=-1);
+    SafeRoom(std::shared_ptr<Hunter> hunter, int8_t heals, int16_t cartridges, SDL_Renderer* renderer, int8_t numberOfDoors=-1);
     SafeRoom(const SafeRoom& safeRoom);
     ~SafeRoom() override = default;
 
@@ -80,7 +87,7 @@ public:
 
 class PitRoom : public OrdinaryRoom {
 public:
-    PitRoom(std::shared_ptr<Hunter> hunter, int8_t numberOfDoors=-1);
+    PitRoom(std::shared_ptr<Hunter> hunter, SDL_Renderer* renderer, int8_t numberOfDoors=-1);
     PitRoom(const PitRoom& pitRoom);
     ~PitRoom() override = default;
 
@@ -89,7 +96,7 @@ public:
 
 class WinRoom : public OrdinaryRoom {
 public:
-    WinRoom(std::shared_ptr<Hunter> hunter);
+    WinRoom(std::shared_ptr<Hunter> hunter, SDL_Renderer* renderer);
     WinRoom(const WinRoom& winRoom);
     ~WinRoom() override = default;
 
