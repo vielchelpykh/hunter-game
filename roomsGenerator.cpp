@@ -1,0 +1,50 @@
+#include "roomsGenerator.hpp"
+
+
+void addNewRooms(int8_t& totalNumberOfRooms, int8_t& typeOfRooms) {
+    if (totalNumberOfRooms != 0) {
+        int8_t addNumberOfRooms = generateRandomIntFromInterval(0, totalNumberOfRooms);
+        typeOfRooms += addNumberOfRooms;
+        totalNumberOfRooms -= addNumberOfRooms;
+    }
+}
+
+int8_t generateNumberOfRooms() {
+    return generateRandomIntFromInterval(2, 10);
+}
+
+std::queue<std::unique_ptr<OrdinaryRoom>> generateQueueOfRooms(int8_t numberOfRooms, SDL_Renderer* renderer, std::shared_ptr<Hunter> hunter) {
+    int8_t numberOfOrdinaryRooms = 1;
+    int8_t numberOfMysticalRooms = 0;
+    int8_t numberOfPitRooms = 0;
+    int8_t numberOfWinRooms = 1;
+    numberOfRooms -= 2;
+    addNewRooms(numberOfRooms, numberOfOrdinaryRooms);
+    addNewRooms(numberOfRooms, numberOfMysticalRooms);
+    numberOfPitRooms += numberOfRooms;
+
+    Vampire vampire(renderer);
+
+    std::queue<std::unique_ptr<OrdinaryRoom>> rooms;
+    rooms.push(std::make_unique<OrdinaryRoom>(OrdinaryRoom(hunter, renderer)));
+    numberOfOrdinaryRooms--;
+    
+    while(numberOfOrdinaryRooms + numberOfMysticalRooms + numberOfPitRooms + numberOfWinRooms > 0) {
+        int8_t indexOfRoom = generateRandomIntFromInterval(0, 3);
+        if (indexOfRoom == 0 && numberOfOrdinaryRooms) {
+            rooms.push(std::make_unique<OrdinaryRoom>(OrdinaryRoom(hunter, renderer)));
+            numberOfOrdinaryRooms--;
+        } else if (indexOfRoom == 1 && numberOfMysticalRooms) {
+            rooms.push(std::make_unique<MyscticalRoom>(MyscticalRoom(hunter, vampire, renderer)));
+            numberOfMysticalRooms--;
+        } else if (indexOfRoom == 2 && numberOfPitRooms) {
+            rooms.push(std::make_unique<PitRoom>(PitRoom(hunter, renderer)));
+            numberOfPitRooms--;
+        } else if (indexOfRoom == 3 && numberOfWinRooms) {
+            rooms.push(std::make_unique<WinRoom>(WinRoom(hunter, renderer)));
+            numberOfWinRooms--;
+        }
+    }
+
+    return rooms;
+}

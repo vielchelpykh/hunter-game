@@ -6,7 +6,7 @@ project(
     LANGUAGES CXX
 )
 
-add_executable(main main.cpp Creatures.cpp Rooms.cpp Tree.cpp RoomsGenerator.cpp)
+add_executable(main main.cpp Creatures.cpp Rooms.cpp Tree.cpp roomsGenerator.cpp)
 
 set_target_properties(
     main PROPERTIES
