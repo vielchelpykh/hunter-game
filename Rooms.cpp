@@ -184,7 +184,12 @@ RoomType MyscticalRoom::type() const {
 }
 
 void MyscticalRoom::updateVampire() const {
-    compound.vampire->update();
+    auto vampire = compound.vampire;
+    auto hunter = compound.hunter;
+    if (hunter->getStepsOfShootAnimation() > 4 && vampire->getHealth() > 0) {
+        hunter->attack(*vampire);
+    }
+    vampire->update();
 }
 
 void MyscticalRoom::drawVampire() const {

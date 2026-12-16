@@ -139,7 +139,7 @@ void Tree::update() {
     }
 
     if (currentNode->currentRoom->type() == RoomType::MyscticalRoom) {
-        MyscticalRoom* mysticalRoom = dynamic_cast<MyscticalRoom*>(currentNode->currentRoom.get()) ;
+        MyscticalRoom* mysticalRoom = dynamic_cast<MyscticalRoom*>(currentNode->currentRoom.get());
         mysticalRoom->updateVampire();
     }
 
