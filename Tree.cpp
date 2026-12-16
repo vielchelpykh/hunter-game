@@ -7,7 +7,7 @@ Tree::Tree() {
     root = nullptr;
 }
 
-Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms) {
+Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms, SDL_Renderer* renderer) {
     if (rooms.empty()) {
         root = nullptr;
         return;
@@ -41,6 +41,24 @@ Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms) {
     }
 
     currentNode = root.get();
+
+    if (!renderer) {
+        throw std::invalid_argument("The tree must have a renderer which isn't nullptr");
+    }
+    this->renderer = renderer;
+    winScreenTexture = IMG_LoadTexture(this->renderer, "../img/events/win.png");
+    startScreenTexture = IMG_LoadTexture(this->renderer, "../img/events/start.png");
+    lossScreenTexture = IMG_LoadTexture(this->renderer, "../img/events/loss.png");
+    justCreate = true;
+    win = false;
+    die = false;
+    alphaTexture = 255;
+    alphaBackground = 120;
+    deleteStartScreen = false;
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureBlendMode(startScreenTexture, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureBlendMode(winScreenTexture, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureBlendMode(lossScreenTexture, SDL_BLENDMODE_BLEND);
 }
 
 int Tree::getNumberOfRooms() const {
@@ -119,10 +137,91 @@ void Tree::update() {
             }
         }
     }
+
+    if (currentNode->currentRoom->type() == RoomType::MyscticalRoom) {
+        MyscticalRoom* mysticalRoom = dynamic_cast<MyscticalRoom*>(currentNode->currentRoom.get()) ;
+        mysticalRoom->updateVampire();
+    }
+
+    updateDemonstrationScreen();
 }
 
-void Tree::draw() const {
+void Tree::draw() {
     currentNode->currentRoom->draw();
+    if (currentNode->currentRoom->type() == RoomType::MyscticalRoom) {
+        MyscticalRoom* mysticalRoom = dynamic_cast<MyscticalRoom*>(currentNode->currentRoom.get()) ;
+        mysticalRoom->drawVampire();
+    }
+
+    drawDemonstrationScreen();
 }
 
 void Tree::handleEvents() const {}
+
+void Tree::updateDemonstrationScreen() {
+    if (win || die) {
+        if (alphaTexture != 255) alphaTexture++;
+
+        if (alphaBackground != 120) alphaBackground++;
+    }
+
+    if (justCreate) {
+        if (alphaTexture != 0) {
+            alphaTexture--;
+            if (alphaBackground != 0) alphaBackground--;
+        } else {
+            justCreate = false;
+        }
+    }
+}
+
+void Tree::drawDemonstrationScreen() {
+    SDL_FRect dest = {0, 0, 1024, 1024};
+    
+    // win
+    if (currentNode->currentRoom->type() == RoomType::WinRoom) {
+        win = true;
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, alphaBackground);
+        SDL_RenderFillRect(renderer, &dest);
+
+        SDL_SetTextureAlphaMod(winScreenTexture, alphaTexture);
+        SDL_RenderTexture(renderer, winScreenTexture, &dest, &dest);
+    }
+
+    // die
+    if (
+        currentNode->currentRoom->getCompound().hunter->getHealth() == 0 ||
+        currentNode->currentRoom->type() == RoomType::PitRoom
+    ) {
+        die = true;
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, alphaBackground);
+        SDL_RenderFillRect(renderer, &dest);
+
+        SDL_SetTextureAlphaMod(lossScreenTexture, alphaTexture);
+        SDL_RenderTexture(renderer, lossScreenTexture, &dest, &dest);
+    }
+
+    // start
+    if (justCreate) {
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, alphaBackground);
+        SDL_RenderFillRect(renderer, &dest);
+
+        SDL_SetTextureAlphaMod(startScreenTexture, alphaTexture);
+        SDL_RenderTexture(renderer, startScreenTexture, &dest, &dest);
+    } else if (!deleteStartScreen) {
+        SDL_DestroyTexture(startScreenTexture);
+        deleteStartScreen = true;
+    }
+}
+
+bool Tree::getWin() const {
+    return win;
+}
+
+bool Tree::getDie() const {
+    return die;
+}
+
+bool Tree::getJustCreate() const {
+    return justCreate;
+}

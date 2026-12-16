@@ -5,7 +5,6 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 
-// #include <vector>
 #include <map>
 #include <memory>
 #include <cstdint>
@@ -20,7 +19,6 @@ struct Node {
     std::unique_ptr<OrdinaryRoom> currentRoom;
     int8_t numberOfDoors = 0;
     std::map<std::string, std::unique_ptr<Node>> children;    
-    // std::vector<std::unique_ptr<Node>> children;
 };
 
 class Tree {
@@ -30,15 +28,30 @@ private:
     Node* currentNode;
     int numberOfRooms;
     void updateHunterDest(const Node* currentNode);
+    SDL_Renderer* renderer;
+    SDL_Texture* winScreenTexture;
+    SDL_Texture* startScreenTexture;
+    SDL_Texture* lossScreenTexture;
+    bool justCreate;
+    bool win;
+    bool die;
+    int alphaTexture;
+    int alphaBackground;
+    bool deleteStartScreen;
 public:
     Tree();
-    Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&&  rooms);
+    Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&&  rooms, SDL_Renderer* renderer);
 
     void print(std::ostream& out) const;
     friend std::ostream& operator<<(std::ostream& out, const Tree& tree);
     int getNumberOfRooms() const;
 
     void update();
-    void draw() const;
-    void handleEvents() const; // если выстрелили, то если есть вампир он погибает
+    void draw();
+    void handleEvents() const;
+    void updateDemonstrationScreen();
+    void drawDemonstrationScreen();
+    bool getWin() const;
+    bool getDie() const;
+    bool getJustCreate() const;
 };
