@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 
 constexpr int MIN_HEALTH = 0;
@@ -25,6 +26,12 @@ struct Animation
 enum class CreatureType {
     Hunter,
     Vampire,
+};
+
+enum class AnimationType {
+    Idle,
+    Shoot,
+    Die,
 };
 
 
@@ -49,12 +56,12 @@ protected:
     Animation idle{};
     int currentIndexOfSprite = 0;
     Uint64 lastUpdate = 0;
-    std::shared_ptr<SDL_Texture> texture = nullptr;
+    std::shared_ptr<SDL_Texture> idleTexture = nullptr;
     SDL_FRect src{};
     int speed = 0;
     SDL_FRect dest{};
-private:
-    virtual void die() = 0;
+    AnimationType currentAnimationType;
+    virtual void animationsSettings() = 0;
 };
 
 
@@ -72,7 +79,13 @@ public:
     void update();
     void draw() const;
 private:
-    void die() override;
+    Animation die{};
+    int stepsOfDieAnimation;
+    std::vector<float> idleSrc;
+    std::vector<float> dieSrc;
+    std::shared_ptr<SDL_Texture> dieTexture = nullptr;
+    bool isDie;
+    void animationsSettings() override;
 };
 
 
@@ -92,7 +105,16 @@ public:
     void handleEvents() const;
     void update();
     void draw() const;
+
+    int getStepsOfShootAnimation() const;
 private:
-    void die() override;
-    int16_t cartridges;  
+    int16_t cartridges;
+    Animation shoot{};
+    bool cycleOfShootAnimation;
+    int stepsOfShootAnimation;
+    std::vector<float> idleSrc;
+    std::vector<float> shootSrc;
+    std::shared_ptr<SDL_Texture> shootTexture = nullptr;
+    bool isCartridges;
+    void animationsSettings() override;
 };
