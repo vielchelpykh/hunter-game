@@ -3,7 +3,7 @@
 #include "Creatures.hpp"
 #include "Rooms.hpp"
 #include "Tree.hpp"
-#include "RoomsGenerator.hpp"
+#include "roomsGenerator.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -24,7 +24,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
 
     int8_t numberOfRooms = generateNumberOfRooms();
     std::queue<std::unique_ptr<OrdinaryRoom>> rooms = generateQueueOfRooms(numberOfRooms, renderer, hunter);
-    tree = std::make_unique<Tree>(std::move(rooms));
+    tree = std::make_unique<Tree>(std::move(rooms), renderer);
     std::cout << *tree;
 
     return SDL_APP_CONTINUE;
@@ -45,8 +45,10 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
     tree->update();
     tree->draw();
 
-    hunter->update();
-    hunter->draw();
+    if (!tree->getWin() && !tree->getDie() && !tree->getJustCreate()) {
+        hunter->update();
+        hunter->draw();
+    }
 
     SDL_RenderPresent(renderer);
     SDL_Delay(16);
