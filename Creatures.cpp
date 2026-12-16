@@ -36,6 +36,10 @@ SDL_FRect Creature::getDest() const {
     return dest;
 }
 
+void Creature::setDest(SDL_FRect dest) {
+    this->dest = dest;
+}
+
 // *****************VAMPIRE*****************
 // *****************VAMPIRE*****************
 

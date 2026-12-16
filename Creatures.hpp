@@ -34,13 +34,14 @@ class Hunter;
 
 class Creature {
 public:
-Creature(const Creature& creature);
+    Creature(const Creature& creature);
     virtual ~Creature() = default;
 
     virtual CreatureType type() const = 0 ;
     int8_t getHealth() const;
     bool decreaseHealth();
     SDL_FRect getDest() const;
+    void setDest(SDL_FRect dest);
 protected:
     Creature() = default;
     int8_t health = 0;
