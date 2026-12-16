@@ -20,22 +20,9 @@ enum class RoomType {
 
 struct Compound {
     std::shared_ptr<Hunter> hunter;
-    std::optional<Vampire> vampire;
-    std::optional<Gifts> gifts;
+    std::shared_ptr<Vampire> vampire;
+    // std::optional<Gifts> gifts;
     bool isPit = false;
-};
-
-struct CopyCompound {
-    Hunter hunter;
-    std::optional<Vampire> vampire;
-    std::optional<Gifts> gifts;
-    bool isPit = false;
-    CopyCompound(
-        const Hunter& hunter,
-        const std::optional<Vampire>& vampire,
-        const std::optional<Gifts>& gifts,
-        bool isPit
-    ) : hunter(hunter), vampire(vampire), gifts(gifts), isPit(isPit) {}
 };
 
 
@@ -47,7 +34,6 @@ public:
 
     int8_t getNumberOfDoors() const;
     std::unordered_set<std::string> getActions() const;
-    // CopyCompound getCompound() const;
     Compound getCompound() const;
     virtual RoomType type() const;
 
@@ -72,6 +58,9 @@ public:
     MyscticalRoom(std::shared_ptr<Hunter> hunter, Vampire vampire, SDL_Renderer* renderer, int8_t numberOfDoors=-1);
     MyscticalRoom(const MyscticalRoom& myscticalRoom);
     ~MyscticalRoom() override = default;
+
+    void updateVampire() const;
+    void drawVampire() const;
 
     RoomType type() const override;
 };

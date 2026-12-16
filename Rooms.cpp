@@ -128,11 +128,6 @@ std::unordered_set<std::string> OrdinaryRoom::getActions() const {
     return actions;
 }
 
-// CopyCompound OrdinaryRoom::getCompound() const {
-//     CopyCompound copyCompound(*(compound.hunter), compound.vampire, compound.gifts, compound.isPit);
-//     return copyCompound;
-// }
-
 Compound OrdinaryRoom::getCompound() const {
     return compound;
 }
@@ -178,13 +173,22 @@ MyscticalRoom::MyscticalRoom(
     int8_t numberOfDoors
 ) : OrdinaryRoom(hunter, renderer, numberOfDoors, RoomType::MyscticalRoom) {
     actions.insert("attack");
-    compound.vampire = vampire;
+
+    compound.vampire = std::make_shared<Vampire>(vampire);
 }
 
 MyscticalRoom::MyscticalRoom(const MyscticalRoom& myscticalRoom) : OrdinaryRoom(myscticalRoom) {}
 
 RoomType MyscticalRoom::type() const {
     return RoomType::MyscticalRoom;
+}
+
+void MyscticalRoom::updateVampire() const {
+    compound.vampire->update();
+}
+
+void MyscticalRoom::drawVampire() const {
+    compound.vampire->draw();
 }
 
 
@@ -206,7 +210,7 @@ SafeRoom::SafeRoom(
         cartridges = MAX_CARTRIDGES;
     }
 
-    compound.gifts = Gifts(heals, cartridges);
+    // compound.gifts = Gifts(heals, cartridges);
 }
 SafeRoom::SafeRoom(const SafeRoom& safeRoom) : OrdinaryRoom(safeRoom) {}
 RoomType SafeRoom::type() const {
