@@ -89,9 +89,6 @@ public:
     int16_t getCartridges() const;
     bool increaseCartridges(int16_t cartridges);
 
-    // bool directly(); // room
-    // bool left(); // room
-    // bool right(); // room
     void handleEvents() const;
     void update();
     void draw() const;

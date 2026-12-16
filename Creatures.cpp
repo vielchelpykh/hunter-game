@@ -47,7 +47,7 @@ Vampire::Vampire(SDL_Renderer* renderer) {
     health = 1;
     this->renderer = renderer;
 
-    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/vampire.png");
+    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/vampire/vampireIdle.png");
     if (!loadedTexture) {
         SDL_Log("Texture loading error: %s", SDL_GetError());
     } else {
@@ -55,7 +55,7 @@ Vampire::Vampire(SDL_Renderer* renderer) {
     }
 
     src = {0, 0, 156, 270};
-    dest = {0, 0, 156, 270};
+    dest = {408, 200, 156, 270};
     speed = 5;
     
     idle.animationDelay = 150;
@@ -76,6 +76,7 @@ void Vampire::update() {
         src.x = currentIndexOfSprite * 156;
     }
 }
+
 void Vampire::draw() const{
     SDL_RenderTexture(renderer, texture.get(), &src, &dest);
 }
@@ -89,7 +90,7 @@ Vampire::Vampire(SDL_Renderer* renderer, int8_t health) {
     this->renderer = renderer;
 
     src = {0, 0, 156, 270};
-    dest = {0, 0, 156, 270};
+    dest = {408, 200, 156, 270};
     speed = 5;
 
     idle.animationDelay = 150;
@@ -117,7 +118,7 @@ Hunter::Hunter(SDL_Renderer* renderer) : cartridges(MAX_CARTRIDGES) {
     health = MAX_HEALTH;
     this->renderer = renderer;
 
-    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/hunter.png");
+    SDL_Texture* loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/hunter/hunterIdle.png");
     if (!loadedTexture) {
         SDL_Log("Texture loading error: %s", SDL_GetError());
     } else {
