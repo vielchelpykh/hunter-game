@@ -62,6 +62,8 @@ protected:
     SDL_Renderer* renderer;
     std::shared_ptr<SDL_Texture> texture;
     SDL_FRect srcAndDest{};
+private:
+    std::string findDoorsForActions(const std::unordered_set<std::string> &actions) const;
 };
 
 

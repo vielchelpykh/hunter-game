@@ -47,75 +47,20 @@ OrdinaryRoom::OrdinaryRoom(
     switch(type) {
         case RoomType::OrdinaryRoom:
             url += "ordinary/";
-            switch(actions.size()) {
-                case 1:
-                    if (actions.count("directly") == 1) {
-                        //d
-                        url += "d.jpg";
-                    } else if (actions.count("left") == 1) {
-                        //l
-                        url += "l.jpg";
-                    } else {
-                        //r
-                        url += "r.jpg";
-                    }
-                    break;
-                case 2:
-                    if (actions.count("directly") == 1 && actions.count("left") == 1) {
-                        //dl
-                        url += "dl.jpg";
-                    } else if (actions.count("directly") == 1 && actions.count("right") == 1) {
-                        //dr
-                        url += "dr.jpg";
-                    } else {
-                        //lr
-                        url += "lr.jpg";
-                    }
-                    break;
-                case 3:
-                    //dlr
-                    url += "dlr.jpg";
-                    break;
-            }
+            url += this->findDoorsForActions(actions);
             break;
         case RoomType::MyscticalRoom:
             url += "mystical/";
-            switch(actions.size()) {
-                case 1:
-                    if (actions.count("directly") == 1) {
-                        //d
-                        url += "d.jpg";
-                    } else if (actions.count("left") == 1) {
-                        //l
-                        url += "l.jpg";
-                    } else {
-                        //r
-                        url += "r.jpg";
-                    }
-                    break;
-                case 2:
-                    if (actions.count("directly") == 1 && actions.count("left") == 1) {
-                        //dl
-                        url += "dl.jpg";
-                    } else if (actions.count("directly") == 1 && actions.count("right") == 1) {
-                        //dr
-                        url += "dr.jpg";
-                    } else {
-                        //lr
-                        url += "lr.jpg";
-                    }
-                    break;
-                case 3:
-                    //dlr
-                    url += "dlr.jpg";
-                    break;
-            }
+            url += this->findDoorsForActions(actions);
             break;
         case RoomType::PitRoom:
             url += "pit/pit.jpg";
             break;
         case RoomType::WinRoom:
             url += "win/win.jpg";
+            break;
+        default:
+            url += "";
             break;
     }
 
@@ -128,6 +73,31 @@ OrdinaryRoom::OrdinaryRoom(
     }
 
     srcAndDest = {0, 0, 1024, 1024};
+}
+
+std::string OrdinaryRoom::findDoorsForActions(const std::unordered_set<std::string> &actions) const {
+    switch(actions.size()) {
+        case 1:
+            if (actions.count("directly") == 1) {
+                return "d.jpg";
+            } else if (actions.count("left") == 1) {
+                return "l.jpg";
+            } else {
+                return "r.jpg";
+            }
+        case 2:
+            if (actions.count("directly") == 1 && actions.count("left") == 1) {
+                return "dl.jpg";
+            } else if (actions.count("directly") == 1 && actions.count("right") == 1) {
+                return "dr.jpg";
+            } else {
+                return "lr.jpg";
+            }
+        case 3:
+            return "dlr.jpg";
+        default:
+            return "";
+    }
 }
 
 void OrdinaryRoom::draw() const {
