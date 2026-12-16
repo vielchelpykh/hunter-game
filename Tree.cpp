@@ -78,6 +78,12 @@ std::ostream& operator<<(std::ostream& out, const Tree& tree) {
     return out;
 }
 
+void Tree::updateHunterDest(const Node* currentNode) {
+    auto hunter = (currentNode->currentRoom)->getCompound().hunter;
+    SDL_FRect centerDest = {408, 377, 208, 300};
+    hunter->setDest(centerDest);
+}
+
 void Tree::update() {
     auto hunter = (currentNode->currentRoom)->getCompound().hunter;
     SDL_FRect dest = hunter->getDest();
@@ -85,15 +91,15 @@ void Tree::update() {
     if (dest.y >= 370 && dest.y <= 654) {
         if (dest.x <= 150) {
             // left door
-            std::cout << "LEFT TRANSITION\n";
             if (currentNode->children.find("left") != currentNode->children.end()) {
                 currentNode = currentNode->children["left"].get();
+                updateHunterDest(currentNode);
             }
         } else if (dest.x >= 745) {
             // right door
-            std::cout << "RIGHT TRANSITION\n";
             if (currentNode->children.find("right") != currentNode->children.end()) {
                 currentNode = currentNode->children["right"].get();
+                updateHunterDest(currentNode);
             }
         }
     }
@@ -101,15 +107,15 @@ void Tree::update() {
     if (dest.x >= 370 && dest.x <= 654) {
         if (dest.y <= 5) {
             // top door
-            std::cout << "DIRECTLY TRANSITION\n";
             if (currentNode->children.find("directly") != currentNode->children.end()) {
                 currentNode = currentNode->children["directly"].get();
+                updateHunterDest(currentNode);
             }
         } else if (dest.y >= 525) {
             // bottom door
-            std::cout << "PARENT TRANSITION\n";
             if (currentNode->parent) {
                 currentNode = currentNode->parent;
+                updateHunterDest(currentNode);
             }
         }
     }

@@ -29,6 +29,7 @@ private:
     static std::unique_ptr<Node> createNewNode(std::unique_ptr<OrdinaryRoom>&& room);
     Node* currentNode;
     int numberOfRooms;
+    void updateHunterDest(const Node* currentNode);
 public:
     Tree();
     Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&&  rooms);
