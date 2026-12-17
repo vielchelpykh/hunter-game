@@ -18,6 +18,7 @@ Creature::Creature(const Creature& creature) {
     speed = creature.speed;
     dest = creature.dest;
     currentAnimationType = creature.currentAnimationType;
+    audioManager = creature.audioManager;
 }
 
 int8_t Creature::getHealth() const {
@@ -43,9 +44,10 @@ void Creature::setDest(SDL_FRect dest) {
 // *****************VAMPIRE*****************
 // *****************VAMPIRE*****************
 
-Vampire::Vampire(SDL_Renderer* renderer) {
+Vampire::Vampire(SDL_Renderer* renderer, std::shared_ptr<AudioManager> audioManager) {
     health = 1;
     this->renderer = renderer;
+    this->audioManager = audioManager;
     animationsSettings();
 }
 
@@ -124,7 +126,10 @@ void Vampire::update() {
                 timeStarting = SDL_GetTicks();
                 numberOfAttack++;
         } else {
-            if (SDL_GetTicks() - timeStarting > delayOfAttack && currentAnimationType != AnimationType::Attack && numberOfAttack <= 3) {
+            if (
+                SDL_GetTicks() - timeStarting > delayOfAttack && 
+                currentAnimationType != AnimationType::Attack && numberOfAttack <= 3
+            ) {
                 currentAnimationType = AnimationType::Attack;
                 currentIndexOfSprite = 0;
                 src.w = attackSrc[0];
@@ -172,10 +177,20 @@ void Vampire::draw() const{
 
     if (currentAnimationType == AnimationType::Idle) {
         SDL_RenderTexture(renderer, idleTexture.get(), &src, &dest);
+        audioManager->setIsPlayVampireAttackFalse();
+
     } else if (currentAnimationType == AnimationType::Die) {
         SDL_RenderTexture(renderer, dieTexture.get(), &src, &dest);
+
+        if (!audioManager->getIsPlayVampireDie()) {
+            audioManager->playVampireDie();
+        }
     } else if (currentAnimationType == AnimationType::Attack) {
         SDL_RenderTexture(renderer, attackTexture.get(), &src, &dest);
+
+        if (!audioManager->getIsPlayVampireAttack()) {
+            audioManager->playVampireAttack();
+        }
     }
 }
 
@@ -198,11 +213,16 @@ Vampire::Vampire(const Vampire& vampire) : Creature(vampire) {
     numberOfAttack = vampire.numberOfAttack;
 }
 
-Vampire::Vampire(SDL_Renderer* renderer, int8_t health) {
+Vampire::Vampire(
+    SDL_Renderer* renderer, 
+    std::shared_ptr<AudioManager> audioManager, 
+    int8_t health
+) {
     if (health <= MIN_HEALTH) throw std::invalid_argument("health must be positive");
 
     this->health = health > MAX_HEALTH ? MAX_HEALTH : health;
     this->renderer = renderer;
+    this->audioManager = audioManager;
 
     animationsSettings();
 }
@@ -220,9 +240,10 @@ bool Vampire::attack(Hunter& hunter) {
 // *****************Hunter*****************
 // *****************Hunter*****************
 
-Hunter::Hunter(SDL_Renderer* renderer) : cartridges(MAX_CARTRIDGES) {
+Hunter::Hunter(SDL_Renderer* renderer, std::shared_ptr<AudioManager> audioManager) : cartridges(MAX_CARTRIDGES) {
     health = MAX_HEALTH;
     this->renderer = renderer;
+    this->audioManager = audioManager;
     animationsSettings();
 }
 
@@ -239,6 +260,34 @@ void Hunter::animationsSettings() {
         SDL_Log("Texture loading error: %s", SDL_GetError());
     } else {
         shootTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
+    }
+
+    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/heartRed.png");
+    if (!loadedTexture) {
+        SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        heartRedTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
+    }
+
+    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/heartBlack.png");
+    if (!loadedTexture) {
+        SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        heartBlackTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
+    }
+
+    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/cartridge.png");
+    if (!loadedTexture) {
+        SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        cartridgeTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
+    }
+
+    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/numbers.png");
+    if (!loadedTexture) {
+        SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        numbersTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
     }
 
     idleSrc = {208, 300};
@@ -318,8 +367,17 @@ void Hunter::update() {
 void Hunter::draw() const {
     if (currentAnimationType == AnimationType::Idle) {
         SDL_RenderTexture(renderer, idleTexture.get(), &src, &dest);
+        audioManager->setIsPlayHunterShootFalse();
     } else if (currentAnimationType == AnimationType::Shoot) {
         SDL_RenderTexture(renderer, shootTexture.get(), &src, &dest);
+
+        if (!audioManager->getIsPlayHunterShoot()) {
+            audioManager->playHunterShoot();
+        }
+    }
+
+    if (health == 3) {
+        SDL_RenderTexture(renderer, idleTexture.get(), &src, &dest);
     }
 }
 
@@ -331,13 +389,14 @@ Hunter::Hunter(const Hunter& hunter) : Creature(hunter) {
     cycleOfShootAnimation = hunter.cycleOfShootAnimation;
 }
 
-Hunter::Hunter(SDL_Renderer* renderer, int8_t health, int16_t cartridges) {
+Hunter::Hunter(SDL_Renderer* renderer, std::shared_ptr<AudioManager> audioManager, int8_t health, int16_t cartridges) {
     if (health <= MIN_HEALTH || cartridges < MIN_CARTRIDGES) throw std::invalid_argument("health must be positive and cartridges must be non-negative");
     
     this->health = health >= MAX_HEALTH ? MAX_HEALTH : health;
     this->cartridges = cartridges >= MAX_CARTRIDGES ? MAX_CARTRIDGES : cartridges;
 
     this->renderer = renderer;
+    this->audioManager = audioManager;
 
     animationsSettings();
 }

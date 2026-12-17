@@ -9,7 +9,8 @@
 
 OrdinaryRoom::OrdinaryRoom(
     std::shared_ptr<Hunter> hunter, 
-    SDL_Renderer* renderer, 
+    SDL_Renderer* renderer,
+    std::shared_ptr<AudioManager> audioManager,
     int8_t numberOfDoors, 
     RoomType type
 ) {
@@ -21,6 +22,7 @@ OrdinaryRoom::OrdinaryRoom(
         throw std::invalid_argument("Room must have a renderer");
     }
     this->renderer = renderer;
+    this->audioManager = audioManager;
 
     if (numberOfDoors != 1 && numberOfDoors != 2 && numberOfDoors != 3) {
         this->numberOfDoors = generateRandomIntFromInterval(1, 3);
@@ -170,10 +172,9 @@ MyscticalRoom::MyscticalRoom(
     std::shared_ptr<Hunter> hunter, 
     Vampire vampire, 
     SDL_Renderer* renderer, 
+    std::shared_ptr<AudioManager> audioManager,
     int8_t numberOfDoors
-) : OrdinaryRoom(hunter, renderer, numberOfDoors, RoomType::MyscticalRoom) {
-    actions.insert("attack");
-
+) : OrdinaryRoom(hunter, renderer, audioManager, numberOfDoors, RoomType::MyscticalRoom) {
     compound.vampire = std::make_shared<Vampire>(vampire);
 }
 
@@ -208,8 +209,9 @@ SafeRoom::SafeRoom(
     int8_t heals, 
     int16_t cartridges, 
     SDL_Renderer* renderer, 
+    std::shared_ptr<AudioManager> audioManager,
     int8_t numberOfDoors
-) : OrdinaryRoom(hunter, renderer, numberOfDoors, RoomType::SafeRoom) {
+) : OrdinaryRoom(hunter, renderer, audioManager, numberOfDoors, RoomType::SafeRoom) {
     if (heals <= MIN_HEALTH || heals > MAX_HEALTH) {
         heals = MAX_HEALTH;
     }
@@ -221,6 +223,7 @@ SafeRoom::SafeRoom(
     // compound.gifts = Gifts(heals, cartridges);
 }
 SafeRoom::SafeRoom(const SafeRoom& safeRoom) : OrdinaryRoom(safeRoom) {}
+
 RoomType SafeRoom::type() const {
     return RoomType::SafeRoom;
 }
@@ -231,9 +234,10 @@ RoomType SafeRoom::type() const {
 
 PitRoom::PitRoom(
     std::shared_ptr<Hunter> hunter, 
-    SDL_Renderer* renderer, 
+    SDL_Renderer* renderer,
+    std::shared_ptr<AudioManager> audioManager,
     int8_t numberOfDoors
-) : OrdinaryRoom(hunter, renderer, numberOfDoors, RoomType::PitRoom){
+) : OrdinaryRoom(hunter, renderer, audioManager, numberOfDoors, RoomType::PitRoom){
     compound.isPit = true;
 }
 
@@ -249,8 +253,9 @@ RoomType PitRoom::type() const {
 
 WinRoom::WinRoom(
     std::shared_ptr<Hunter> hunter, 
-    SDL_Renderer* renderer
-) : OrdinaryRoom(hunter, renderer, 1, RoomType::WinRoom) {
+    SDL_Renderer* renderer,
+    std::shared_ptr<AudioManager> audioManager
+) : OrdinaryRoom(hunter, renderer, audioManager, 1, RoomType::WinRoom) {
     actions.clear();
     actions.insert("directly");
 }

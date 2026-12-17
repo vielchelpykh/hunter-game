@@ -11,8 +11,8 @@
 #include <iostream>
 #include <queue>
 
-
 #include "Rooms.hpp"
+#include "AudioManager.hpp"
 
 struct Node {
     Node* parent = nullptr;
@@ -38,9 +38,14 @@ private:
     int alphaTexture;
     int alphaBackground;
     bool deleteStartScreen;
+    std::shared_ptr<AudioManager> audioManager;
 public:
     Tree();
-    Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&&  rooms, SDL_Renderer* renderer);
+    Tree(
+        std::queue<std::unique_ptr<OrdinaryRoom>>&&  rooms, 
+        SDL_Renderer* renderer, 
+        std::shared_ptr<AudioManager> audioManager
+    );
 
     void print(std::ostream& out) const;
     friend std::ostream& operator<<(std::ostream& out, const Tree& tree);

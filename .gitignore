@@ -1,2 +1,3 @@
 build/
 .git/
+SDL_mixer/

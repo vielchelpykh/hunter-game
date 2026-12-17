@@ -7,7 +7,11 @@ Tree::Tree() {
     root = nullptr;
 }
 
-Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms, SDL_Renderer* renderer) {
+Tree::Tree(
+    std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms, 
+    SDL_Renderer* renderer, 
+    std::shared_ptr<AudioManager> audioManager
+) {
     if (rooms.empty()) {
         root = nullptr;
         return;
@@ -59,6 +63,7 @@ Tree::Tree(std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms, SDL_Renderer* rend
     SDL_SetTextureBlendMode(startScreenTexture, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(winScreenTexture, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(lossScreenTexture, SDL_BLENDMODE_BLEND);
+    this->audioManager = audioManager;
 }
 
 int Tree::getNumberOfRooms() const {
@@ -186,6 +191,10 @@ void Tree::drawDemonstrationScreen() {
 
         SDL_SetTextureAlphaMod(winScreenTexture, alphaTexture);
         SDL_RenderTexture(renderer, winScreenTexture, &dest, &dest);
+
+        if (!audioManager->getIsPlayWin()) {
+            audioManager->playWin();
+        }
     }
 
     // die
@@ -199,6 +208,10 @@ void Tree::drawDemonstrationScreen() {
 
         SDL_SetTextureAlphaMod(lossScreenTexture, alphaTexture);
         SDL_RenderTexture(renderer, lossScreenTexture, &dest, &dest);
+
+        if (!audioManager->getIsPlayHunterDie()) {
+            audioManager->playHunterDie();
+        }
     }
 
     // start

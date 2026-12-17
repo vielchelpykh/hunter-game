@@ -4,10 +4,12 @@
 #include "Rooms.hpp"
 #include "Tree.hpp"
 #include "roomsGenerator.hpp"
+#include "AudioManager.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
+#include <SDL3_mixer/SDL_mixer.h>
 
 
 SDL_Renderer* renderer;
@@ -16,15 +18,40 @@ SDL_Window* window;
 std::shared_ptr<Hunter> hunter = nullptr;
 std::unique_ptr<Tree> tree = nullptr;
 
+MIX_Mixer* mixer = nullptr;
+std::shared_ptr<AudioManager> audioManager = nullptr;
+
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
     SDL_Init(SDL_INIT_VIDEO);
     SDL_CreateWindowAndRenderer("SDL3 GAME", 1024, 1024, 0, &window, &renderer);
 
-    hunter = std::make_shared<Hunter>(renderer);
+    if (!MIX_Init()) {
+        SDL_Log("Mixer initialization error: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    mixer = MIX_CreateMixerDevice(
+        SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+        nullptr
+    );
+
+    if (!mixer) {
+        SDL_Log("Mixer device error: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    audioManager = std::make_shared<AudioManager>(mixer);
+
+    hunter = std::make_shared<Hunter>(renderer, audioManager);
 
     int8_t numberOfRooms = generateNumberOfRooms();
-    std::queue<std::unique_ptr<OrdinaryRoom>> rooms = generateQueueOfRooms(numberOfRooms, renderer, hunter);
-    tree = std::make_unique<Tree>(std::move(rooms), renderer);
+    std::queue<std::unique_ptr<OrdinaryRoom>> rooms = generateQueueOfRooms(
+        numberOfRooms, 
+        renderer, 
+        hunter, 
+        audioManager
+    );
+    tree = std::make_unique<Tree>(std::move(rooms), renderer, audioManager);
     std::cout << *tree;
 
     return SDL_APP_CONTINUE;
@@ -58,6 +85,9 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 
 void SDL_AppQuit(void* appstate, SDL_AppResult result) {
     hunter.reset();
+    tree.reset();
+    audioManager.reset();
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    MIX_Quit();
 }

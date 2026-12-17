@@ -8,6 +8,8 @@
 #include <memory>
 #include <vector>
 
+#include "AudioManager.hpp"
+
 
 constexpr int MIN_HEALTH = 0;
 constexpr int MAX_HEALTH = 3;
@@ -63,14 +65,19 @@ protected:
     SDL_FRect dest{};
     AnimationType currentAnimationType;
     virtual void animationsSettings() = 0;
+    std::shared_ptr<AudioManager> audioManager;
 };
 
 
 class Vampire : public Creature {
 public:
-    Vampire(SDL_Renderer* renderer);
+    Vampire(SDL_Renderer* renderer, std::shared_ptr<AudioManager> audioManager);
     Vampire(const Vampire& vampire);
-    Vampire(SDL_Renderer* renderer, int8_t health);
+    Vampire(
+        SDL_Renderer* renderer, 
+        std::shared_ptr<AudioManager> audioManager, 
+        int8_t health
+    );
     ~Vampire() override = default;
 
     CreatureType type() const override;
@@ -104,9 +111,14 @@ private:
 
 class Hunter : public Creature {
 public:
-    Hunter(SDL_Renderer* renderer);
+    Hunter(SDL_Renderer* renderer, std::shared_ptr<AudioManager> audioManager);
     Hunter(const Hunter& hunter);
-    Hunter(SDL_Renderer* renderer, int8_t health, int16_t cartridges);
+    Hunter(
+        SDL_Renderer* renderer, 
+        std::shared_ptr<AudioManager> audioManager, 
+        int8_t health, 
+        int16_t cartridges
+    );
     ~Hunter() override = default;
 
     CreatureType type() const override;
@@ -130,4 +142,8 @@ private:
     std::shared_ptr<SDL_Texture> shootTexture = nullptr;
     bool isCartridges;
     void animationsSettings() override;
+    std::shared_ptr<SDL_Texture> heartRedTexture = nullptr;
+    std::shared_ptr<SDL_Texture> heartBlackTexture = nullptr;
+    std::shared_ptr<SDL_Texture> cartridgeTexture = nullptr;
+    std::shared_ptr<SDL_Texture> numbersTexture = nullptr;
 };

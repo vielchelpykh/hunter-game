@@ -6,7 +6,15 @@ project(
     LANGUAGES CXX
 )
 
-add_executable(main main.cpp Creatures.cpp Rooms.cpp Tree.cpp roomsGenerator.cpp)
+add_executable(
+    main 
+    main.cpp 
+    Creatures.cpp 
+    Rooms.cpp 
+    Tree.cpp 
+    roomsGenerator.cpp
+    AudioManager.cpp
+)
 
 set_target_properties(
     main PROPERTIES
@@ -16,8 +24,10 @@ set_target_properties(
 
 find_package(SDL3 REQUIRED CONFIG)
 find_package(SDL3_image REQUIRED CONFIG)
+find_package(SDL3_mixer REQUIRED CONFIG)
 
 target_link_libraries(main PRIVATE
     SDL3::SDL3
     SDL3_image::SDL3_image
+    SDL3_mixer::SDL3_mixer
 )
