@@ -28,7 +28,6 @@ bool Creature::decreaseHealth() {
     if (health == MIN_HEALTH) return false;
 
     --health;
-    // if (health == MIN_HEALTH) this->die();
 
     return true;
 }
@@ -65,8 +64,16 @@ void Vampire::animationsSettings() {
         dieTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
     }
 
+    loadedTexture = IMG_LoadTexture(renderer, "../img/creatures/vampire/vampireAttack.png");
+    if (!loadedTexture) {
+        SDL_Log("Texture loading error: %s", SDL_GetError());
+    } else {
+        attackTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
+    }
+
     idleSrc = {156, 270};
     dieSrc = {159, 300};
+    attackSrc = {150, 300};
 
     src = {0, 0, idleSrc[0], idleSrc[1]};
     dest = {408, 200, idleSrc[0], idleSrc[1]};
@@ -76,13 +83,22 @@ void Vampire::animationsSettings() {
     idle.frames = 8;
     idle.y = 0;
 
-    die.animationDelay = 150;
-    die.frames = 12;
-    die.y = 0;
+    dieAnimation.animationDelay = 150;
+    dieAnimation.frames = 12;
+    dieAnimation.y = 0;
+
+    attackAnimation.animationDelay = 150;
+    attackAnimation.frames = 12;
+    attackAnimation.y = 0;
 
     currentAnimationType = AnimationType::Idle;
     stepsOfDieAnimation = 0;
     isDie = false;
+    isTimerStart = false;
+    delayOfAttack = 3000;
+    stepsOfAttackAnimation = 0;
+    isAttack = false;
+    numberOfAttack = 0;
 }
 
 void Vampire::handleEvents() const{}
@@ -95,8 +111,33 @@ void Vampire::update() {
         return;
     }
 
-    if (health == 0) {
+    if (health == 0 && currentAnimationType != AnimationType::Die) {
         currentAnimationType = AnimationType::Die;
+        currentIndexOfSprite = 0;
+        src.w = dieSrc[0];
+        stepsOfAttackAnimation = 0;
+        isTimerStart = false;
+        isAttack = false;
+    } else {
+        if (!isTimerStart) {
+                isTimerStart = true;
+                timeStarting = SDL_GetTicks();
+                numberOfAttack++;
+        } else {
+            if (SDL_GetTicks() - timeStarting > delayOfAttack && currentAnimationType != AnimationType::Attack && numberOfAttack <= 3) {
+                currentAnimationType = AnimationType::Attack;
+                currentIndexOfSprite = 0;
+                src.w = attackSrc[0];
+                stepsOfAttackAnimation = 0;
+            }
+        }
+    
+        if (stepsOfAttackAnimation == 12) {
+            stepsOfAttackAnimation = 0;
+            currentAnimationType = AnimationType::Idle;
+            isTimerStart = false;
+            isAttack = false;
+        }
     }
 
     Uint64 now = SDL_GetTicks();
@@ -107,11 +148,23 @@ void Vampire::update() {
             currentIndexOfSprite = (currentIndexOfSprite + 1) % idle.frames;
             src.x = currentIndexOfSprite * idleSrc[0];
         } else if (currentAnimationType == AnimationType::Die) {
-            currentIndexOfSprite = (currentIndexOfSprite + 1) % die.frames;
+            currentIndexOfSprite = (currentIndexOfSprite + 1) % dieAnimation.frames;
             src.x = currentIndexOfSprite * dieSrc[0];
             stepsOfDieAnimation++;
+        } else if (currentAnimationType == AnimationType::Attack) {
+            currentIndexOfSprite = (currentIndexOfSprite + 1) % attackAnimation.frames;
+            src.x = currentIndexOfSprite * attackSrc[0];
+            stepsOfAttackAnimation++;
         }
     }
+}
+
+bool Vampire::getIsAttack() const {
+    return isAttack;
+}
+
+int Vampire::getStepsOfAttackAnimation() const {
+    return stepsOfAttackAnimation;
 }
 
 void Vampire::draw() const{
@@ -121,17 +174,28 @@ void Vampire::draw() const{
         SDL_RenderTexture(renderer, idleTexture.get(), &src, &dest);
     } else if (currentAnimationType == AnimationType::Die) {
         SDL_RenderTexture(renderer, dieTexture.get(), &src, &dest);
+    } else if (currentAnimationType == AnimationType::Attack) {
+        SDL_RenderTexture(renderer, attackTexture.get(), &src, &dest);
     }
 }
 
 Vampire::Vampire(const Vampire& vampire) : Creature(vampire) {
     dieSrc = vampire.dieSrc;
-    die = vampire.die;
+    dieAnimation = vampire.dieAnimation;
     currentAnimationType = vampire.currentAnimationType;
     stepsOfDieAnimation = vampire.stepsOfDieAnimation;
     isDie = vampire.isDie;
     dieTexture = vampire.dieTexture;
     idleSrc = vampire.idleSrc;
+    attackAnimation = vampire.attackAnimation;
+    isTimerStart = vampire.isTimerStart;
+    timeStarting = vampire.timeStarting;
+    delayOfAttack = vampire.delayOfAttack;
+    attackSrc = vampire.attackSrc;
+    stepsOfAttackAnimation = vampire.stepsOfAttackAnimation;
+    attackTexture = vampire.attackTexture;
+    isAttack = vampire.isAttack;
+    numberOfAttack = vampire.numberOfAttack;
 }
 
 Vampire::Vampire(SDL_Renderer* renderer, int8_t health) {
@@ -149,6 +213,7 @@ CreatureType Vampire::type() const {
 
 bool Vampire::attack(Hunter& hunter) {
     if (this->health == MIN_HEALTH || hunter.getHealth() == MIN_HEALTH) return false;
+    isAttack = true;
     return hunter.decreaseHealth();
 }
 

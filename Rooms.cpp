@@ -189,6 +189,9 @@ void MyscticalRoom::updateVampire() const {
     if (hunter->getStepsOfShootAnimation() > 4 && vampire->getHealth() > 0) {
         hunter->attack(*vampire);
     }
+    if (vampire->getStepsOfAttackAnimation() > 5 && !vampire->getIsAttack()) {
+        vampire->attack(*hunter);
+    }
     vampire->update();
 }
 

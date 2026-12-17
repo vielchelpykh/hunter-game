@@ -32,6 +32,7 @@ enum class AnimationType {
     Idle,
     Shoot,
     Die,
+    Attack,
 };
 
 
@@ -78,14 +79,26 @@ public:
     void handleEvents() const;
     void update();
     void draw() const;
+    int getStepsOfAttackAnimation() const;
+    bool getIsAttack() const;
 private:
-    Animation die{};
+    Animation dieAnimation{};
     int stepsOfDieAnimation;
     std::vector<float> idleSrc;
     std::vector<float> dieSrc;
     std::shared_ptr<SDL_Texture> dieTexture = nullptr;
     bool isDie;
     void animationsSettings() override;
+
+    bool isTimerStart;
+    Uint64 timeStarting;
+    Uint64 delayOfAttack;
+    std::vector<float> attackSrc;
+    Animation attackAnimation{};
+    int stepsOfAttackAnimation;
+    std::shared_ptr<SDL_Texture> attackTexture = nullptr;
+    bool isAttack;
+    int numberOfAttack;
 };
 
 
