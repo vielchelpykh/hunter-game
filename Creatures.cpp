@@ -262,34 +262,6 @@ void Hunter::animationsSettings() {
         shootTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
     }
 
-    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/heartRed.png");
-    if (!loadedTexture) {
-        SDL_Log("Texture loading error: %s", SDL_GetError());
-    } else {
-        heartRedTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
-    }
-
-    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/heartBlack.png");
-    if (!loadedTexture) {
-        SDL_Log("Texture loading error: %s", SDL_GetError());
-    } else {
-        heartBlackTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
-    }
-
-    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/cartridge.png");
-    if (!loadedTexture) {
-        SDL_Log("Texture loading error: %s", SDL_GetError());
-    } else {
-        cartridgeTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
-    }
-
-    loadedTexture = IMG_LoadTexture(renderer, "../img/icons/numbers.png");
-    if (!loadedTexture) {
-        SDL_Log("Texture loading error: %s", SDL_GetError());
-    } else {
-        numbersTexture = std::shared_ptr<SDL_Texture>(loadedTexture, SDL_DestroyTexture);
-    }
-
     idleSrc = {208, 300};
     shootSrc = {196, 300};
 
@@ -306,7 +278,6 @@ void Hunter::animationsSettings() {
     shoot.y = 0;
 
     currentAnimationType = AnimationType::Idle;
-    cycleOfShootAnimation = true;
     isCartridges = true;
     stepsOfShootAnimation = 0;
 }
@@ -330,20 +301,19 @@ void Hunter::update() {
     if (keys[SDL_SCANCODE_D] && dest.x < 749) {
         dest.x += speed;
     }
-    if ((keys[SDL_SCANCODE_SPACE] || !cycleOfShootAnimation) && isCartridges) {
-        if (stepsOfShootAnimation == 0) {
-            currentIndexOfSprite = 0;
-            src.w = shootSrc[0];
-            cartridges--;
-        }
-        cycleOfShootAnimation = false;
+
+    if (keys[SDL_SCANCODE_SPACE] && stepsOfShootAnimation == 0 && isCartridges) {
+
+        currentIndexOfSprite = 0;
+        src.w = shootSrc[0];
+        cartridges--;
         currentAnimationType = AnimationType::Shoot;
+        stepsOfShootAnimation = 1;
     }
 
     if (stepsOfShootAnimation == 10) {
         stepsOfShootAnimation = 0;
         currentIndexOfSprite = 0;
-        cycleOfShootAnimation = true;
         currentAnimationType = AnimationType::Idle;
         src.w = idleSrc[0];
         isCartridges = cartridges > 0 ? true : false;
@@ -375,10 +345,6 @@ void Hunter::draw() const {
             audioManager->playHunterShoot();
         }
     }
-
-    if (health == 3) {
-        SDL_RenderTexture(renderer, idleTexture.get(), &src, &dest);
-    }
 }
 
 Hunter::Hunter(const Hunter& hunter) : Creature(hunter) {
@@ -386,7 +352,6 @@ Hunter::Hunter(const Hunter& hunter) : Creature(hunter) {
     shootTexture = hunter.shootTexture;
     isCartridges = hunter.isCartridges;
     stepsOfShootAnimation = hunter.stepsOfShootAnimation;
-    cycleOfShootAnimation = hunter.cycleOfShootAnimation;
 }
 
 Hunter::Hunter(SDL_Renderer* renderer, std::shared_ptr<AudioManager> audioManager, int8_t health, int16_t cartridges) {
@@ -419,7 +384,7 @@ bool Hunter::increaseHealth(int8_t health) {
     return true;
 }
 
-int16_t Hunter::getCartridges() const{
+int16_t Hunter::getCartridges() const {
     return cartridges;
 }
 
@@ -432,4 +397,8 @@ bool Hunter::increaseCartridges(int16_t cartridges) {
 
 int Hunter::getStepsOfShootAnimation() const {
     return stepsOfShootAnimation;
+}
+
+void Hunter::kill() {
+    health = 0;
 }

@@ -203,6 +203,8 @@ void Tree::drawDemonstrationScreen() {
         currentNode->currentRoom->type() == RoomType::PitRoom
     ) {
         die = true;
+        currentNode->currentRoom->getCompound().hunter->kill();
+        
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, alphaBackground);
         SDL_RenderFillRect(renderer, &dest);
 

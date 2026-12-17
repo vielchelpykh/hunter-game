@@ -5,6 +5,7 @@
 #include "Tree.hpp"
 #include "roomsGenerator.hpp"
 #include "AudioManager.hpp"
+#include "State.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -17,6 +18,7 @@ SDL_Window* window;
 
 std::shared_ptr<Hunter> hunter = nullptr;
 std::unique_ptr<Tree> tree = nullptr;
+std::unique_ptr<State> state = nullptr;
 
 MIX_Mixer* mixer = nullptr;
 std::shared_ptr<AudioManager> audioManager = nullptr;
@@ -43,6 +45,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
     audioManager = std::make_shared<AudioManager>(mixer);
 
     hunter = std::make_shared<Hunter>(renderer, audioManager);
+    state = std::make_unique<State>(hunter, renderer);
 
     int8_t numberOfRooms = generateNumberOfRooms();
     std::queue<std::unique_ptr<OrdinaryRoom>> rooms = generateQueueOfRooms(
@@ -76,6 +79,8 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
         hunter->update();
         hunter->draw();
     }
+
+    state->draw();
 
     SDL_RenderPresent(renderer);
     SDL_Delay(16);

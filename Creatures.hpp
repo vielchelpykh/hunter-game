@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 
 #include <cstdint>
@@ -132,18 +131,14 @@ public:
     void draw() const;
 
     int getStepsOfShootAnimation() const;
+    void kill();
 private:
     int16_t cartridges;
     Animation shoot{};
-    bool cycleOfShootAnimation;
     int stepsOfShootAnimation;
     std::vector<float> idleSrc;
     std::vector<float> shootSrc;
     std::shared_ptr<SDL_Texture> shootTexture = nullptr;
     bool isCartridges;
     void animationsSettings() override;
-    std::shared_ptr<SDL_Texture> heartRedTexture = nullptr;
-    std::shared_ptr<SDL_Texture> heartBlackTexture = nullptr;
-    std::shared_ptr<SDL_Texture> cartridgeTexture = nullptr;
-    std::shared_ptr<SDL_Texture> numbersTexture = nullptr;
 };

@@ -14,6 +14,7 @@ add_executable(
     Tree.cpp 
     roomsGenerator.cpp
     AudioManager.cpp
+    State.cpp
 )
 
 set_target_properties(
