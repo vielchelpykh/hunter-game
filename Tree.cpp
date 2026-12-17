@@ -64,6 +64,8 @@ Tree::Tree(
     SDL_SetTextureBlendMode(winScreenTexture, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(lossScreenTexture, SDL_BLENDMODE_BLEND);
     this->audioManager = audioManager;
+    dangerousMessageTexture = IMG_LoadTexture(this->renderer, "../img/icons/dangerousMessage.png");
+    safeMessageTexture = IMG_LoadTexture(this->renderer, "../img/icons/safeMessage.png");
 }
 
 int Tree::getNumberOfRooms() const {
@@ -156,6 +158,25 @@ void Tree::draw() {
     if (currentNode->currentRoom->type() == RoomType::MyscticalRoom) {
         MyscticalRoom* mysticalRoom = dynamic_cast<MyscticalRoom*>(currentNode->currentRoom.get()) ;
         mysticalRoom->drawVampire();
+    }
+
+    SDL_FRect msgSrc = {0, 0, 370, 140};
+    SDL_FRect msgDest = {654, 884, 370, 140};
+
+    bool isDangerous = false;
+    for (const auto &[direction, child] : currentNode->children) {
+        if (
+            child->currentRoom->type() == RoomType::MyscticalRoom ||
+            child->currentRoom->type() == RoomType::PitRoom
+        ) {
+            isDangerous = true;
+            break;
+        }
+    }
+    if (isDangerous) {
+        SDL_RenderTexture(this->renderer, dangerousMessageTexture, &msgSrc, &msgDest);
+    } else {
+        SDL_RenderTexture(this->renderer, safeMessageTexture, &msgSrc, &msgDest);
     }
 
     drawDemonstrationScreen();

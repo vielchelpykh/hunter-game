@@ -39,6 +39,8 @@ private:
     int alphaBackground;
     bool deleteStartScreen;
     std::shared_ptr<AudioManager> audioManager;
+    SDL_Texture* dangerousMessageTexture;
+    SDL_Texture* safeMessageTexture;
 public:
     Tree();
     Tree(
