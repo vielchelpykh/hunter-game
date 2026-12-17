@@ -1,5 +1,4 @@
 build/
 .git/
 SDL_mixer/
-latex/
-html/
+doc/
