@@ -85,7 +85,6 @@ OrdinaryRoom::OrdinaryRoom(
     if (!roomTexture) {
         SDL_Log("Texture loading error: %s", SDL_GetError());
     } else {
-        std::cout << "Loading room texture: " << url << '\n';
         texture = std::shared_ptr<SDL_Texture>(roomTexture, SDL_DestroyTexture);
     }
 
