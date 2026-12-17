@@ -1,3 +1,18 @@
+/**
+ * @file Rooms.cpp
+ * @brief Implements the functionality of game rooms, including room
+ *        initialization, texture loading, drawing, door configuration,
+ *        and room-specific behavior.
+ *
+ * Implements the base OrdinaryRoom class and specialized room classes:
+ * MyscticalRoom, SafeRoom, PitRoom, and WinRoom. Handles room creation,
+ * random door selection, vampire interactions, and room type identification.
+ *
+ * @author Victoria Chelpykh
+ * @date 2026-12-17
+ */
+
+
 #include "Rooms.hpp"
 #include <string>
 #include <vector>

@@ -1,5 +1,19 @@
+/**
+ * @file State.cpp
+ * @brief Implements the rendering of the hunter's game status panel.
+ *
+ * Implements the State class functionality, including loading HUD
+ * textures and displaying the hunter's health, remaining cartridges,
+ * and status panel using SDL3 rendering functions.
+ *
+ * @author Victoria Chelpykh
+ * @date 2026-12-17
+ */
+
+
 #include "State.hpp"
 #include <string>
+
 
 State::State(
     std::shared_ptr<Hunter> hunter, 

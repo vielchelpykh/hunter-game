@@ -1,3 +1,20 @@
+/**
+ * @file Tree.cpp
+ * @brief Implements the game room tree and its gameplay logic.
+ *
+ * Implements the construction and management of the room tree, including
+ * room node creation, room navigation, and hunter movement between rooms.
+ * Handles updating and rendering the current room, vampire interactions,
+ * and notifications about dangers in neighboring rooms.
+ *
+ * Also implements the display of introductory, victory, and defeat screens,
+ * including fade transitions and corresponding sound effects.
+ *
+ * @author Victoria Chelpykh
+ * @date 2026-12-17
+ */
+
+
 #include "Tree.hpp"
 
 #include <memory>

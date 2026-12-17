@@ -1,11 +1,20 @@
+/**
+ * @file Creatures.cpp
+ * @brief Implements the functionality of game creatures, including
+ *        health management, movement, attacks, animation updates,
+ *        texture loading, and rendering of the hunter and vampires.
+ *
+ * @author Victoria Chelpykh
+ * @date 2026-12-17
+ */
+
+
 #include "Creatures.hpp"
 #include <iostream>
 #include <algorithm>
 #include <stdexcept>
 
 
-// *****************CREATURE*****************
-// *****************CREATURE*****************
 
 Creature::Creature(const Creature& creature) {
     health = creature.health;

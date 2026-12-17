@@ -6,3 +6,6 @@ delete:
 
 run:
 	cd build && ./main
+
+doc:
+	doxygen Doxyfile

@@ -1,3 +1,13 @@
+/**
+ * @file AudioManager.cpp
+ * @brief Implements audio management functionality, including loading
+ *        audio resources and playing background music and sound effects.
+ *
+ * @author Victoria Chelpykh
+ * @date 2026-12-17
+ */
+
+
 #include "AudioManager.hpp"
 
 AudioManager::AudioManager(MIX_Mixer* mixer) {

@@ -1,3 +1,20 @@
+/**
+ * @file roomsGenerator.cpp
+ * @brief Implements the generation of game rooms and their random distribution.
+ *
+ * Implements functions for distributing the total number of rooms among
+ * different room types, generating a random total number of rooms, and
+ * creating a queue of rooms in randomized order.
+ *
+ * The generated queue contains ordinary rooms, mystical rooms with vampires,
+ * pit rooms, and a final winning room. Each room is stored as a unique pointer
+ * to the base OrdinaryRoom class.
+ *
+ * @author Victoria Chelpykh
+ * @date 2026-12-17
+ */
+
+
 #include "roomsGenerator.hpp"
 
 
