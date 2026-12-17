@@ -107,9 +107,9 @@ private:
     Node* currentNode;
     int numberOfRooms;
     SDL_Renderer* renderer;
-    SDL_Texture* winScreenTexture;
-    SDL_Texture* startScreenTexture;
-    SDL_Texture* lossScreenTexture;
+    SDL_Texture* winScreenTexture = nullptr;
+    SDL_Texture* startScreenTexture = nullptr;
+    SDL_Texture* lossScreenTexture = nullptr;
     bool justCreate;
     bool win;
     bool die;
@@ -117,8 +117,8 @@ private:
     int alphaBackground;
     bool deleteStartScreen;
     std::shared_ptr<AudioManager> audioManager;
-    SDL_Texture* dangerousMessageTexture;
-    SDL_Texture* safeMessageTexture;
+    SDL_Texture* dangerousMessageTexture = nullptr;
+    SDL_Texture* safeMessageTexture = nullptr;
 public:
     /**
      * @brief Default constructor.
@@ -151,6 +151,14 @@ public:
         SDL_Renderer* renderer, 
         std::shared_ptr<AudioManager> audioManager
     );
+
+    /**
+     * @brief Destroys the Tree object and releases all SDL textures owned by it.
+     *
+     * Frees the textures used for the win, start, and loss screens,
+     * as well as the dangerous and safe room notification messages.
+     */
+    ~Tree();
 
     /**
      * @brief Prints information about all rooms in the tree.

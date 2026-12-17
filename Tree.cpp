@@ -20,19 +20,54 @@
 #include <memory>
 
 
-Tree::Tree() {
-    root = nullptr;
+Tree::Tree()
+    : root(nullptr),
+      currentNode(nullptr),
+      numberOfRooms(0),
+      renderer(nullptr),
+      winScreenTexture(nullptr),
+      startScreenTexture(nullptr),
+      lossScreenTexture(nullptr),
+      justCreate(false),
+      win(false),
+      die(false),
+      alphaTexture(255),
+      alphaBackground(120),
+      deleteStartScreen(false),
+      dangerousMessageTexture(nullptr),
+      safeMessageTexture(nullptr)
+{}
+
+Tree::~Tree() {
+    SDL_DestroyTexture(winScreenTexture);
+    SDL_DestroyTexture(startScreenTexture);
+    SDL_DestroyTexture(lossScreenTexture);
+    SDL_DestroyTexture(dangerousMessageTexture);
+    SDL_DestroyTexture(safeMessageTexture);
 }
 
 Tree::Tree(
     std::queue<std::unique_ptr<OrdinaryRoom>>&& rooms, 
     SDL_Renderer* renderer, 
     std::shared_ptr<AudioManager> audioManager
-) {
-    if (rooms.empty()) {
-        root = nullptr;
-        return;
+) : root(nullptr),
+    currentNode(nullptr),
+    numberOfRooms(0),
+    renderer(nullptr),
+    justCreate(false),
+    win(false),
+    die(false),
+    alphaTexture(255),
+    alphaBackground(120),
+    deleteStartScreen(false),
+    audioManager(nullptr) 
+{
+    if (rooms.empty()) return;
+
+    if (!renderer) {
+        throw std::invalid_argument("The tree must have a renderer which isn't nullptr");
     }
+    this->renderer = renderer;
 
     numberOfRooms = rooms.size();
 
@@ -63,19 +98,10 @@ Tree::Tree(
 
     currentNode = root.get();
 
-    if (!renderer) {
-        throw std::invalid_argument("The tree must have a renderer which isn't nullptr");
-    }
-    this->renderer = renderer;
     winScreenTexture = IMG_LoadTexture(this->renderer, "../img/events/win.png");
     startScreenTexture = IMG_LoadTexture(this->renderer, "../img/events/start.png");
     lossScreenTexture = IMG_LoadTexture(this->renderer, "../img/events/loss.png");
     justCreate = true;
-    win = false;
-    die = false;
-    alphaTexture = 255;
-    alphaBackground = 120;
-    deleteStartScreen = false;
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(startScreenTexture, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(winScreenTexture, SDL_BLENDMODE_BLEND);
@@ -263,6 +289,7 @@ void Tree::drawDemonstrationScreen() {
         SDL_RenderTexture(renderer, startScreenTexture, &dest, &dest);
     } else if (!deleteStartScreen) {
         SDL_DestroyTexture(startScreenTexture);
+        startScreenTexture = nullptr;
         deleteStartScreen = true;
     }
 }
